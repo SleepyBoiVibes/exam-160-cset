@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Login | Online Exam Platform</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f6f7fb; }
+    .wrap { max-width: 420px; margin: 60px auto; padding: 20px; }
+    .card { background: #fff; border: 1px solid #e6e8ef; border-radius: 10px; padding: 18px; }
+    h1 { font-size: 20px; margin: 0 0 12px; }
+    label { display: block; font-size: 13px; margin: 12px 0 6px; }
+    input, select, button {
+      width: 100%; box-sizing: border-box; padding: 10px;
+      border: 1px solid #cfd6e4; border-radius: 8px; font-size: 14px;
+    }
+    button { margin-top: 14px; cursor: pointer; background: #1f5eff; color: #fff; border: none; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .row { display: flex; justify-content: space-between; gap: 10px; margin-top: 12px; }
+    .row a { font-size: 13px; color: #1f5eff; text-decoration: none; }
+    .msg { margin-top: 12px; font-size: 13px; padding: 10px; border-radius: 8px; display: none; }
+    .msg.ok { display: block; background: #e9fbef; border: 1px solid #bfe8c9; color: #1a6b2b; }
+    .msg.err { display: block; background: #ffecec; border: 1px solid #f3b9b9; color: #8b1a1a; }
+    .hint { font-size: 12px; color: #667085; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Login</h1>
+
+      <form id="loginForm" autocomplete="on">
+        <label for="role">Account type</label>
+        <select id="role" name="role" required>
+            <option value="Student">Student</option>
+            <option value="Teacher">Teacher</option>
+          </select>
+
+        <label for="email">Email (or username)</label>
+        <input id="email" name="email" type="text" required placeholder="e.g. alex@example.com" />
+
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" required placeholder="••••••••" />
+
+        <button id="submitBtn" type="submit">Sign in</button>
+
+        <div id="message" class="msg" aria-live="polite"></div>
+
+        <div class="row">
+          <a href="/">Create an account</a>
+          <a href="#" id="clearBtn">Clear</a>
+        </div>
+
+        <div class="hint">
+          Backend expectation: POST a JSON body to a login endpoint (see JS below).
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("loginForm");
+    const roleEl = document.getElementById("role");
+    const emailEl = document.getElementById("email");
+    const passwordEl = document.getElementById("password");
+    const submitBtn = document.getElementById("submitBtn");
+    const messageEl = document.getElementById("message");
+    const clearBtn = document.getElementById("clearBtn");
+
+    function showMessage(type, text) {
+      // IMPORTANT: clear any inline display so CSS classes control visibility
+      messageEl.style.display = "";
+      messageEl.className = "msg " + (type === "ok" ? "ok" : "err");
+      messageEl.textContent = text;
+    }
+
+    function setLoading(isLoading) {
+      submitBtn.disabled = isLoading;
+      submitBtn.textContent = isLoading ? "Signing in..." : "Sign in";
+    }
+
+    clearBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      form.reset();
+
+      // IMPORTANT: don’t set display:none inline (it overrides .msg.ok/.msg.err)
+      messageEl.style.display = "";
+      messageEl.textContent = "";
+      messageEl.className = "msg";
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const role = roleEl.value;
+      const email = emailEl.value.trim();
+      const password = passwordEl.value;
+
+      if (!email || !password) {
+        showMessage("err", "Please enter your email/username and password.");
+        return;
+      }
+
+      const LOGIN_URL = "/api/login";
+
+      setLoading(true);
+      showMessage("ok", "Signing in...");
+
+      try {
+        const res = await fetch("/api/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ role, email, password })
+});
+
+const data = await res.json();
+
+if (res.ok && data.ok) {
+    
+    window.location.href = data.redirect_url; 
+} else {
+    showMessage("err", data.error || "Login failed.");
+}
+
+        const user = data.user || { role };
+        sessionStorage.setItem("currentUser", JSON.stringify(user));
+        if (data.token) sessionStorage.setItem("authToken", data.token);
+
+        showMessage("ok", "Login successful.");
+
+        setTimeout(() => {
+            if (user.role.toLowerCase() === "teacher") {
+                window.location.href = "/teacher/dashboard"; 
+            } else {
+                window.location.href = "/student/dashboard"; 
+            }
+        }, 1000);
+
+      } catch (err) {
+        showMessage("err", "Network/server error. Is your backend running?");
+      } finally {
+        setLoading(false);
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body {
+             background: white; 
+             padding: 40px; 
+            }
+
+        
+        
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 20px; 
+        }
+
+        th, td { 
+            text-align: left; 
+            padding: 12px; 
+            border-bottom: 1px solid white; 
+        }
+
+        th { 
+            background: white; color: grey; 
+        }
+
+
+        .Filter {
+            margin-top: 20px;
+            padding-top: 15px;
+            
+        }
+
+        .Filter label {
+            display: inline; 
+            font-weight: normal;
+            margin-right: 15px;
+        }
+
+        .filter-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .filter-container {
+            margin-left: auto;
+            position: relative;
+        }
+
+        .filter-btn {
+            border: 1px solid #ddd;
+            background: white;
+            padding: 8px 10px;
+            cursor: pointer;
+        }
+
+        .filter-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            margin-top: 8px;
+            background: white;
+            border: 1px solid #ddd;
+            padding: 12px;
+            width: 260px;
+            z-index: 10;
+        }
+
+        .filter-menu .section-title {
+            color: grey;
+            margin-bottom: 6px;
+        }
+
+        .filter-menu label {
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .filter-menu select {
+            width: 100%;
+            padding: 6px;
+        }
+
+        .filter-menu button {
+            border: 1px solid #ddd;
+            background: white;
+            padding: 8px 10px;
+            cursor: pointer;
+            width: 100%;
+        }
+        
+
+    
+    </style>
+</head>
+<body>
+
+    <div class="header">
+    <h1>Account Storage System</h1>
+    <a href="/teacher/dashboard" style="color: grey; text-decoration: none; font-weight: bold;">Back to Dashboard</a>
+</div>
+
+
+    <div class="filter-bar">
+        <h2 style="margin: 0;">All Account</h2>
+
+        <div class="filter-container">
+            <button type="button" id="filterBtn" class="filter-btn" aria-expanded="false" title="Filter">
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#777" d="M3 4h18l-7 8v6l-4 2v-8L3 4z"></path>
+                </svg>
+            </button>
+
+            <div id="filterMenu" class="filter-menu" role="menu" aria-label="Filter menu">
+                <form method="get" action="{{ url_for('all_accounts') }}" id="filterForm">
+                    <div style="margin-bottom: 10px;">
+                        <div class="section-title">Filter by role</div>
+
+                        <label>
+                            <input type="radio" name="role" value="" {% if not selected_role %}checked{% endif %}>
+                            All
+                        </label>
+                        <label>
+                            <input type="radio" name="role" value="Teacher" {% if selected_role == 'Teacher' %}checked{% endif %}>
+                            Teachers
+                        </label>
+                        <label style="margin-bottom: 0;">
+                            <input type="radio" name="role" value="Student" {% if selected_role == 'Student' %}checked{% endif %}>
+                            Students
+                        </label>
+                    </div>
+
+                    <div style="margin-bottom: 10px;">
+                        <div class="section-title">Sort by</div>
+                        <select name="sort">
+                            <option value="name_asc" {% if selected_sort == 'name_asc' %}selected{% endif %}>Name (A–Z)</option>
+                            <option value="name_desc" {% if selected_sort == 'name_desc' %}selected{% endif %}>Name (Z–A)</option>
+                            <option value="date_newest" {% if selected_sort == 'date_newest' %}selected{% endif %}>Date (Newest)</option>
+                            <option value="date_oldest" {% if selected_sort == 'date_oldest' %}selected{% endif %}>Date (Oldest)</option>
+                        </select>
+                    </div>
+
+                    <button type="submit">Apply</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <hr>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Email</th>
+                <th>Username</th>
+                <th>Password</th>
+                <th>Account Type</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in accounts %}
+            <tr>
+                <td>{{ user.email }}</td>
+                <td>{{ user.username }}</td>
+                <td><span style="color: grey;">********</span></td>
+                <td>{{ user.role }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <script>
+        const filterBtn = document.getElementById('filterBtn');
+        const filterMenu = document.getElementById('filterMenu');
+        const filterForm = document.getElementById('filterForm');
+
+        filterBtn.addEventListener('click', () => {
+            const open = filterMenu.style.display === 'block';
+            filterMenu.style.display = open ? 'none' : 'block';
+            filterBtn.setAttribute('aria-expanded', String(!open));
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!filterMenu.contains(e.target) && !filterBtn.contains(e.target)) {
+                filterMenu.style.display = 'none';
+                filterBtn.setAttribute('aria-expanded', 'false');
+            }
+        });
+
+        filterForm.addEventListener('change', () => {
+            filterForm.submit();
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Take Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: white;
+            margin: 0;
+            padding: 40px;
+            display: flex;
+            justify-content: center;
+        }
+        .card {
+            background: white;
+            border: 1px solid #eee;
+            border-radius: 12px;
+            padding: 20px;
+            width: 100%;
+            max-width: 900px;
+        }
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .row { display: flex; gap: 12px; margin-bottom: 12px; }
+        .col { flex: 1; }
+        label { display: block; font-size: 13px; color: #667085; margin-bottom: 6px; }
+        select, textarea, button {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        textarea { min-height: 90px; resize: vertical; }
+        .question-item {
+            border: 1px solid #eee;
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 12px;
+            background: #fafafa;
+        }
+        .q-text { display: block; font-weight: 600; margin-bottom: 8px; }
+        .action {
+            background: #1f5eff;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            margin-top: 14px;
+        }
+        .action:disabled { opacity: .6; cursor: not-allowed; }
+        .msg { margin-top: 10px; font-weight: 700; display: none; }
+        a { color: #1f5eff; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="card" id="page" data-test-id="{{ test.id }}" data-student-id="{{ user.id }}">
+        <div class="topbar">
+            <h2 style="margin:0;">Take Test: {{ test.title }}</h2>
+            <a href="/student/dashboard">← Back</a>
+        </div>
+
+        <div class="row">
+            <div class="col">
+                <label>Student</label>
+                <select id="student-select" disabled>
+                    <option value="{{ user.id }}" selected>{{ user.username }}</option>
+                </select>
+            </div>
+        </div>
+
+        <form id="attempt-form">
+            <div id="questions-area">
+                {% if test.questions|length == 0 %}
+                    <p style="color:#667085; text-align:center; padding:16px;">This test has no questions.</p>
+                {% else %}
+                    {% for q in test.questions %}
+                        <div class="question-item">
+                            <span class="q-text">Question {{ loop.index }}: {{ q.question_text }}</span>
+                            <textarea data-question-id="{{ q.id }}" placeholder="Type your answer here..."></textarea>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+            <div id="msg" class="msg"></div>
+
+            <button id="submit-btn" class="action" type="submit" {% if test.questions|length == 0 %}disabled{% endif %}>
+                Submit Test Attempt
+            </button>
+        </form>
+    </div>
+
+    <script>
+        const questionsArea = document.getElementById("questions-area");
+        const submitBtn = document.getElementById("submit-btn");
+        const attemptForm = document.getElementById("attempt-form");
+        const msg = document.getElementById("msg");
+
+        const pageEl = document.getElementById("page");
+        const testId = parseInt(pageEl.dataset.testId, 10);
+        const studentId = parseInt(pageEl.dataset.studentId, 10);
+
+        function showMsg(text, color) {
+            msg.textContent = text;
+            msg.style.color = color;
+            msg.style.display = "block";
+        }
+
+        function clearMsg() {
+            msg.textContent = "";
+            msg.style.display = "none";
+        }
+
+        attemptForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            clearMsg();
+
+            const answers = Array.from(questionsArea.querySelectorAll("textarea")).map(ta => ({
+                question_id: parseInt(ta.dataset.questionId, 10),
+                answer_text: ta.value,
+            }));
+
+            submitBtn.disabled = true;
+            const oldText = submitBtn.textContent;
+            submitBtn.textContent = "Submitting...";
+
+            try {
+                const res = await fetch(`/api/tests/${testId}/attempts`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ student_id: studentId, answers }),
+                });
+
+                if (res.ok) {
+                    showMsg("Submission saved. You cannot retake this test.", "green");
+                    setTimeout(() => (window.location.href = "/student/dashboard"), 1200);
+                    return;
+                }
+
+                let errorPayload = null;
+                try { errorPayload = await res.json(); } catch {}
+                showMsg(errorPayload?.error || `Failed to submit (HTTP ${res.status}).`, "red");
+                submitBtn.disabled = false;
+            } catch (err) {
+                console.error("Submit failed", err);
+                showMsg("Network error. Could not submit.", "red");
+                submitBtn.disabled = false;
+            } finally {
+                submitBtn.textContent = oldText;
+            }
+        });
+    </script>
+</body>
+</html>

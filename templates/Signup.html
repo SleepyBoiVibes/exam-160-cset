@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+
+        body {
+            background-color: white;
+            display: flex;
+            justify-content: center;
+            align-items: top;
+            min-height: 50vh;
+            margin: 0;
+        }
+
+        .signup-page {
+            background: white;
+            width: 100%;
+            max-width: 300px;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            margin-top: 0;
+            color: black;
+            font-size: 24px;
+            text-align: center;
+        }
+
+        .infobox {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block; 
+            margin-bottom: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            color: grey;
+        }
+
+
+        input[type="email"],
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            box-sizing: border-box;
+            border: 1px solid grey;
+            border-radius: 6px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            border-color: #007bff; 
+        }
+
+        .Rolechoice {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid grey;
+        }
+
+        .Rolechoice label {
+            display: inline; 
+            font-weight: normal;
+            margin-right: 15px;
+        }
+
+        .signup-button {
+            width: 100%;
+            background: blue;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+    </style>
+</head>
+<body>
+<div class="signup-page">
+    <div class="header">
+        <h1>Sign up</h1>
+    </div>
+
+    <form action="/" method="POST">
+        <div class="infobox">
+            <label for="email">Email: </label>
+            <input type="email" id="email" name="email" placeholder="email@example.com" required>
+        </div>
+
+        <div class="infobox">
+            <label for="username">Username: </label>
+            <input type="text" id="username" name="username" required>
+        </div>
+
+        <div class="infobox">
+            <label for="password">Password: </label>
+            <input type="password" id="pwd" name="password" required>
+        </div>
+
+        <div class="Rolechoice">
+            <label style="display:block; margin-bottom:10px;">I am a:</label>
+            <input type="radio" id="Teacher" name="role" value="Teacher" checked>
+            <label for="Teacher">Teacher</label><br>
+            <input type="radio" id="Student" name="role" value="Student">
+            <label for="Student">Student</label>
+        </div>
+
+        <button type="submit" class="signup-button">Sign Up!</button>
+    </form>
+    
+    <div style="text-align: center; margin-top: 10px;">
+        <a href="/login" class="btn-logout">Already have an account? Login</a>
+    </div>
+</div>
+</body>
+</html>

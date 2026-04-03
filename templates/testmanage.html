@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Management</title>
+    <style>
+        body { background-color: white; color: #333; padding: 40px; display: flex; justify-content: center; font-family: Arial, sans-serif;}
+        .container { background: white; width: 100%; max-width: 600px; padding: 30px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #eee; padding-bottom: 15px; margin-bottom: 25px; }
+        .infobox { margin-bottom: 15px; }
+        .label { font-weight: 600; color: grey; display: block; margin-bottom: 5px; }
+        input[type="text"], textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+        .question-block { border: 1px solid #eee; padding: 15px; margin-bottom: 15px; border-radius: 8px; position: relative; background: #fafafa; }
+        .action { background-color: blue; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>{{ 'Edit Test' if test else 'Create Test' }}</h1>
+            <a href="/teacher/dashboard" style="text-decoration: none; color: #666;">Return</a>
+        </div>
+
+        <form action="{{ url_for('test_management', test_id=test.id) if test else url_for('test_management') }}" method="POST">
+            <div class="infobox">
+                <span class="label">Test Title:</span>
+                <input type="text" name="test_title" required value="{{ test.title if test else '' }}">
+            </div>
+
+            <div id="question-container">
+                {% if test and test.questions %}
+                    {% for q in test.questions %}
+                    <div class="question-block" id="q-block-{{ loop.index }}">
+                        <span class="label">Question {{ loop.index }}:</span>
+                        <input type="text" name="questions[]" value="{{ q.question_text }}" required>
+                        <span class="label" style="margin-top:10px;">Correct Answer Key:</span>
+                        <textarea name="answers[]" required>{{ q.correct_answer }}</textarea>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="question-block" id="q-block-1">
+                        <span class="label">Question 1:</span>
+                        <input type="text" name="questions[]" placeholder="Enter question..." required>
+                        <span class="label" style="margin-top:10px;">Correct Answer Key:</span>
+                        <textarea name="answers[]" placeholder="Enter answer..." required></textarea>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="actions">
+                <button type="button" class="action" onclick="addQuestion()" style="background: grey;">Add Question</button>
+                <button type="submit" class="action">{{ 'Update & Save' if test else 'Create Test' }}</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        let qCount = parseInt("{{ test.questions|length if (test and test.questions) else 1 }}");
+
+        function addQuestion() {
+            qCount++;
+            const container = document.getElementById('question-container');
+            const div = document.createElement('div');
+            div.className = 'question-block';
+            div.id = `q-block-${qCount}`;
+            div.innerHTML = `
+                <span class="label">Question ${qCount}:</span>
+                <input type="text" name="questions[]" required>
+                <span class="label" style="margin-top:10px;">Correct Answer Key:</span>
+                <textarea name="answers[]" required></textarea>
+            `;
+            container.appendChild(div);
+        }
+    </script>
+</body>
+</html>

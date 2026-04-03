@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Page</title>
+    <style>
+        body {
+            background-color: white;
+            display: flex;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        .account-page {
+            background: white;
+            width: 110%;
+            max-width: 500px;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            text-align: center;
+            color: black;
+            margin-bottom: 20px;
+        }
+
+
+
+        .NameArea {
+            background: grey;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            
+            margin-bottom: 25px;
+        }
+
+        .Welcomelabel { 
+            font-size: 0.3; 
+            opacity: 0.9; 
+        }
+
+        .Name { 
+            font-size: 2.5; 
+            font-weight: bold; 
+            margin: 5px 0; 
+        }
+
+        .btn-logout {
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            background: red;
+            color: white;
+            text-decoration: none;
+        }
+
+
+
+        .information {
+            border-top: 1px solid white;
+            padding-top: 20px;
+        }
+
+        .infobox {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+        }
+
+        .label { 
+            color: grey; 
+            font-weight: 500; 
+        }
+
+        .value { 
+            color: grey; 
+            font-weight: bold; 
+        }
+        
+
+    </style>
+</head>
+<body>
+
+    <div class="account-page">
+        <div class="header">
+        <h2>My Account</h2>
+        <a href="/login" class="btn-logout">Logout</a>
+        </div>
+
+        <div class="NameArea">
+        <div class="Welcomelabel">Welcome </div>
+        <h1 class="Name">{{ user.username }}</h1>
+        </div>
+
+    <div class="information">
+
+        <div class="infobox">
+            <span class="label">Account email:</span>
+            <span class="value">{{ user.email }}</span>
+        </div>
+
+        <div class="infobox">
+            <span class="label">Password:</span>
+            <span class="value">********</span>
+        </div>
+
+        <div class="infobox">
+            <span class="label">Account type:</span>
+            <span class="value">{{ user.role }}</span>
+        </div>
+        
+        <div class="infobox">
+            <span class="label">Account ID:</span>
+            <span class="value">{{ user.id }}</span>
+        </div>
+    </div>
+
+    <div>
+        <h2>All Assigned Tests</h2>
+        <hr>
+        <table>
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Amount</th>
+                <th>Assign From</th>
+            </tr>
+        </thead>
+        <tbody>
+    {% for sub, test, teacher in assigned_tests %}
+    <tr>
+        <td><strong>{{ test.title }}</strong></td>
+        <td>{{ test.questions|length }} Questions</td>
+        <td>{{ teacher.username }}</td>
+        <td>
+            {% if sub.marks != None %}
+                <span style="color: green; font-weight: bold;">
+                    Score: {{ sub.marks }}/100
+                </span>
+            {% elif sub.answers_json and sub.answers_json|trim not in ['[]', 'null', ''] %}
+                <span style="color: grey; font-weight: bold;">
+                    Submitted — awaiting grade
+                </span>
+            {% else %}
+                <a href="/take-test/{{ test.id }}" class="Accept" style="text-decoration: none; display: inline-block;">
+                    Take Test
+                </a>
+            {% endif %}
+        </td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="4" style="text-align: center; color: grey; padding: 20px;">
+            No tests assigned yet.
+        </td>
+    </tr>
+    {% endfor %}
+</tbody>
+    </table>
+    </div>
+
+</div>
+</body>
+</html>

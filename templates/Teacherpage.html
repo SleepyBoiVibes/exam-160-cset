@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Page</title>
+    <style>
+        body { background-color: white; display: flex; justify-content: center; padding: 40px;}
+        .account-page { background: white; width: 100%; max-width: 800px; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .NameArea { background: black; color: white; padding: 20px; border-radius: 10px; margin-bottom: 25px; }
+        .Welcomelabel { font-size: 14px; opacity: 0.9; }
+        .Name { font-size: 32px; font-weight: bold; margin: 5px 0; }
+        .information { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 30px; }
+        .infobox { border: 1px solid grey; padding: 10px; border-radius: 8px; }
+        .label { font-weight: bold; color: grey; display: block; font-size: 12px; }
+        .action-bar { display: flex; gap: 10px; margin-bottom: 20px; }
+        .action { background-color: blue; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: 600; text-decoration: none; display: inline-block; font-size: 14px; }
+        .action.secondary { background-color: grey; }
+        .action.danger { background-color: red; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { text-align: left; padding: 12px; border-bottom: 1px solid #eee; }
+        th { color: grey; font-size: 13px; }
+    </style>
+
+    </style>
+</head>
+<body>
+
+ <div class="account-page">
+        <div class="header">
+            <h2>Teacher Dashboard</h2>
+            <a href="/login" style="color: #ff4d4d; text-decoration: none; font-weight: bold;">Logout</a>
+        </div>
+
+        <div class="NameArea">
+            <div class="Welcomelabel">Welcome back,</div>
+            <h1 class="Name">{{ user.username }}</h1>
+        </div>
+
+        <div class="action-bar">
+            <a href="/teacher/manage-test" class="action">Create New Test</a> 
+            <a href="/test-preview" class="action secondary">Assign Test to Student</a>
+            <a href="/accounts" class="action secondary">Manage Accounts</a>
+        </div>
+
+        <div class="information">
+            <div class="infobox">
+                <span class="label">Email:</span>
+                <span class="value">{{ user.email }}</span>
+            </div>
+            <div class="infobox">
+                <span class="label">Role:</span>
+                <span class="value">{{ user.role }}</span>
+            </div>
+
+            <div class="infobox">
+                <span class="label">Account ID:</span>
+                <span class="value">{{ user.id }}</span>
+            </div>
+        </div>
+
+        <section>
+            <h2>Your Tests</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Questions</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for test in tests %}
+                    <tr>
+                        <td><strong>{{ test.title }}</strong></td>
+                        <td>{{ test.questions|length }} Qs</td>
+                        <td>
+                            <a href="/teacher/manage-test/{{ test.id }}" style="color: #1f5eff; margin-right: 10px;">Edit</a>
+                            <a href="/delete-test/{{ test.id }}" style="color: red;">Delete</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    <tr>
+                        <td colspan="3" style="text-align: center; color: grey;">No tests created yet.</td>
+                    </tr>
+                    
+                </tbody>
+            </table>
+        </section>
+
+        <section style="margin-top: 40px;">
+    <h2>Recent Submissions</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Student ID</th>
+                <th>Test ID</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sub in submissions %}
+            <tr>
+                <td>User #{{ sub.student_id }}</td>
+                <td>Test #{{ sub.test_id }}</td>
+                <td>
+                    {% if sub.answers_json and sub.answers_json|trim not in ['[]', 'null', ''] %}
+                        {% if sub.marks == None %}
+                            <span style="color: orange; font-weight: bold;">Submitted</span>
+                        {% else %}
+                            <span style="color: green; font-weight: bold;">Graded: {{ sub.marks }}/100</span>
+                        {% endif %}
+                    {% else %}
+                        <span style="color: grey; font-weight: bold;">Assigned</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if sub.answers_json and sub.answers_json|trim not in ['[]', 'null', ''] %}
+                        <a href="/grade/{{ sub.id }}" class="action" style="padding: 5px 10px; font-size: 12px; text-decoration: none;">
+                            Grade Attempt
+                        </a>
+                    {% else %}
+                        <span style="color: grey;">—</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4" style="text-align: center; color: grey; padding: 20px;">
+                    No student submissions found yet.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+    </div>
+
+</body>
+</html>
